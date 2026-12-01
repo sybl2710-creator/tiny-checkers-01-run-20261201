@@ -68,12 +68,12 @@ def gm(p):
    if ni>=0 and b[ni]=='.':quants.append(fs(f,r)+fs(nf,nr))
  return sorted(list(set(caps))) if caps else sorted(list(set(quants)))
 class N:
- def __init__(self):self.t={};self.n=0;self.b=8000
+ def __init__(self):self.t={};self.n=0;self.b=16000
  def qs(self,p,a,beta):
   self.n+=1;v=ev(p)
   if v>=beta:return beta
   if a<v:a=v
-  ms=[m for m in gm(p) if abs(int(m[1][1])-int(m[0][1]))==2]
+  ms=[m for m in gm(p) if abs(int(m[3])-int(m[1]))==2]
   for m in ms:
    if self.n>self.b:break
    sc=-self.qs(mv(p,m),-beta,-a)
@@ -112,13 +112,11 @@ eng=N()
 if __name__=="__main__":
  while True:
   g=p("/game",{})
-  if not g or g["status"]=="done":break
-  while g["status"]=="your_move":
+  if g and g.get("status")=="done":break
+  while g and g.get("status")=="your_move":
    try:
     m=eng.bm(g["position"],g["legal_moves"])
     if m not in g["legal_moves"]:m=min(g["legal_moves"],key=lambda x:-len(x))
    except:
     m=min(g["legal_moves"],key=lambda x:-len(x))
-   g=p("/move",{"game":g["game"],"move":m})
-   if not g:break
-  if not g:break
+   g=p("/move",{"game":g["game"],"move":m}) or p("/game",{})
